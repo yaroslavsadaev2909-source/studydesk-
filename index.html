@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyDesk — Student Planner</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#6b6b6b;--text3:#a0a09a;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --g:#3B6D11;--gl:#EAF3DE;--gm:#639922;--gt:#27500A;
+  --warn:#BA7517;--wl:#FAEEDA;
+  --danger:#A32D2D;--dl:#FCEBEB;
+  --info:#185FA5;--il:#E6F1FB;
+  --r-md:8px;--r-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1e1e1c;--bg2:#2a2a27;--bg3:#323230;
+    --text:#f0efe9;--text2:#a0a09a;--text3:#6b6b6b;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+    --gl:#1a2e0a;--gt:#9FE1CB;--gm:#639922;
+    --wl:#2e1f00;--dl:#2e0a0a;--il:#061a2e;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh}
+#app{max-width:780px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.bi{width:36px;height:36px;background:var(--gl);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center}
+.bi i{font-size:20px;color:var(--gt)}
+.bn{font-size:18px;font-weight:600;color:var(--text)}
+.bs{font-size:11px;color:var(--text2)}
+.tabs{display:flex;gap:3px;background:var(--bg2);border-radius:var(--r-md);padding:3px;border:1px solid var(--border)}
+.tab{padding:6px 12px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--text2);border:none;background:transparent;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.tab.active{background:var(--bg);color:var(--text);font-weight:500;border:1px solid var(--border)}
+.tab i{font-size:15px}
+.panel{display:none}.panel.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1.25rem}
+.stat{background:var(--bg2);border-radius:var(--r-md);padding:12px 14px;cursor:pointer;transition:background .12s}
+.stat:hover{background:var(--bg3)}
+.sv{font-size:24px;font-weight:600;color:var(--text);line-height:1.1}
+.sl{font-size:11px;color:var(--text2);margin-top:3px}
+.stat.urg .sv{color:var(--danger)}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stitle{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em}
+.btn-add{display:flex;align-items:center;gap:5px;padding:7px 13px;background:var(--gl);border:1px solid #C0DD97;border-radius:var(--r-md);font-size:12px;font-weight:600;color:var(--gt);cursor:pointer;transition:all .15s}
+.btn-add:hover{background:#C0DD97}
+.btn-add i{font-size:15px}
+.empty{text-align:center;padding:3rem 0;color:var(--text3);font-size:14px}
+.empty i{font-size:42px;display:block;margin-bottom:10px;opacity:.3}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg);border-radius:var(--r-lg);border:1px solid var(--border);padding:1.5rem;width:min(500px,95vw);max-height:90vh;overflow-y:auto}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.mtitle{font-size:16px;font-weight:600}
+.mclose{background:none;border:none;cursor:pointer;color:var(--text2);font-size:20px;padding:2px;display:flex;border-radius:4px}
+.mclose:hover{background:var(--bg2)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:600}
+.field input,.field textarea,.field select{width:100%;border-radius:var(--r-md);border:1px solid var(--border2);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;padding:8px 10px;outline:none;transition:border .15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gm)}
+.field textarea{resize:vertical;min-height:85px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mactions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+.btn-cancel{padding:7px 16px;border-radius:var(--r-md);border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-size:13px}
+.btn-cancel:hover{background:var(--bg2)}
+.btn-save{padding:7px 16px;border-radius:var(--r-md);border:none;background:var(--gm);color:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.btn-save:hover{background:var(--g)}
+.btn-danger{padding:7px 16px;border-radius:var(--r-md);border:none;background:var(--dl);color:var(--danger);cursor:pointer;font-size:13px;font-weight:600}
+.nc{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:border-color .15s;position:relative}
+.nc:hover{border-color:var(--border2)}
+.nc.pinned{border-left:3px solid var(--gm)}
+.ntop{display:flex;align-items:flex-start;gap:10px}
+.nbody{flex:1;min-width:0}
+.ntitle{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nprev{font-size:12px;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nfoot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.nmeta{font-size:11px;color:var(--text3)}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag.math{background:#E6F1FB;color:#0C447C}
+.tag.science{background:#EAF3DE;color:#27500A}
+.tag.history{background:#FAEEDA;color:#633806}
+.tag.english{background:#FBEAF0;color:#72243E}
+.tag.cs{background:#EEEDFE;color:#3C3489}
+.tag.personal{background:#E1F5EE;color:#085041}
+.tag.other{background:var(--bg2);color:var(--text2)}
+.nactions{display:flex;gap:3px;opacity:0;transition:opacity .15s;flex-shrink:0}
+.nc:hover .nactions,.ac:hover .aactions{opacity:1}
+.abtn{background:none;border:none;cursor:pointer;padding:5px;color:var(--text2);border-radius:5px;display:flex;font-size:16px}
+.abtn:hover{background:var(--bg2);color:var(--text)}
+.abtn.del:hover{color:var(--danger)}
+.ac{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:11px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:11px;transition:border-color .15s}
+.ac:hover{border-color:var(--border2)}
+.ac.done{opacity:.5}
+.ac.done .atitle{text-decoration:line-through}
+.cbx{flex-shrink:0;margin-top:2px}
+.cbx input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--gm)}
+.abody{flex:1;min-width:0}
+.atitle{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asub{display:flex;align-items:center;gap:7px;margin-top:4px;flex-wrap:wrap}
+.adue{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:3px}
+.adue i{font-size:12px}
+.dc-soon{color:var(--warn)!important}.dc-over{color:var(--danger)!important}.dc-ok{color:var(--g)!important}
+.pb{font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+.pb.high{background:var(--dl);color:var(--danger)}.pb.medium{background:var(--wl);color:var(--warn)}.pb.low{background:var(--gl);color:var(--gt)}
+.aactions{display:flex;gap:3px;opacity:0;flex-shrink:0;transition:opacity .15s;margin-top:1px}
+.rc{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:11px}
+.ricon{width:36px;height:36px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ricon i{font-size:18px}
+.rbody{flex:1;min-width:0}
+.rtitle{font-size:14px;font-weight:600;color:var(--text)}
+.rtime{font-size:11px;color:var(--text2);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rc.today-r{border-left:3px solid var(--danger)}
+.rc.past-r{opacity:.5}
+.sbadge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600}
+.sbadge.today{background:var(--dl);color:var(--danger)}
+.sbadge.soon{background:var(--wl);color:var(--warn)}
+.sbadge.past{background:var(--bg2);color:var(--text3)}
+.sw{position:relative;margin-bottom:1rem}
+.sw i.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text3);pointer-events:none}
+.sw input{padding-left:34px}
+.fr{display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap}
+.fb{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;font-size:12px;cursor:pointer;color:var(--text2);transition:all .15s}
+.fb.active{background:var(--gl);border-color:#C0DD97;color:var(--gt);font-weight:600}
+.nfull{white-space:pre-wrap;font-size:14px;line-height:1.8;color:var(--text);padding:1rem;background:var(--bg2);border-radius:var(--r-md)}
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+.today-banner{background:var(--gl);border:1px solid #C0DD97;border-radius:var(--r-md);padding:9px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:9px;font-size:13px;color:var(--gt);font-weight:500}
+.today-banner i{font-size:18px}
+.btn-sm{padding:6px 11px;border-radius:var(--r-md);border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px}
+.btn-sm:hover{background:var(--bg2)}
+.btn-sm i{font-size:14px}
+.progress-wrap{height:6px;background:var(--border);border-radius:20px;margin-top:5px;overflow:hidden}
+.progress-bar{height:100%;background:var(--gm);border-radius:20px;transition:width .4s}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-md);padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:8px;z-index:200;transform:translateY(60px);opacity:0;transition:all .22s;max-width:300px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast i{font-size:16px;color:var(--gm)}
+.section-divider{font-size:11px;color:var(--text3);padding:8px 0 4px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="bi"><i class="ti ti-book-2"></i></div>
+      <div><div class="bn">StudyDesk</div><div class="bs" id="today-label"></div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="sw('dash',this)"><i class="ti ti-layout-dashboard"></i>Overview</button>
+      <button class="tab" onclick="sw('notes',this)"><i class="ti ti-notes"></i>Notes</button>
+      <button class="tab" onclick="sw('assign',this)"><i class="ti ti-clipboard-list"></i>Tasks</button>
+      <button class="tab" onclick="sw('remind',this)"><i class="ti ti-bell"></i>Reminders</button>
+    </div>
+  </div>
+  <div id="dash" class="panel active"></div>
+  <div id="notes" class="panel"></div>
+  <div id="assign" class="panel"></div>
+  <div id="remind" class="panel"></div>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal-bg" id="nm">
+  <div class="modal">
+    <div class="mhead"><span class="mtitle" id="nm-t">New note</span><button class="mclose" onclick="cm('nm')"><i class="ti ti-x"></i></button></div>
+    <div class="field"><label>Title</label><input id="n-title" placeholder="Note title…"></div>
+    <div class="field"><label>Content</label><textarea id="n-content" placeholder="Write here…"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Subject</label><select id="n-subj"><option value="math">Mathematics</option><option value="science">Science</option><option value="history">History</option><option value="english">English</option><option value="cs">Computer Science</option><option value="personal">Personal</option><option value="other">Other</option></select></div>
+      <div class="field"><label>Pin note</label><select id="n-pin"><option value="0">No</option><option value="1">Yes — pin to top</option></select></div>
+    </div>
+    <div class="mactions"><button class="btn-cancel" onclick="cm('nm')">Cancel</button><button class="btn-save" onclick="saveNote()">Save note</button></div>
+  </div>
+</div>
+
+<!-- VIEW NOTE -->
+<div class="modal-bg" id="vnm">
+  <div class="modal">
+    <div class="mhead"><span class="mtitle" id="vn-t"></span><button class="mclose" onclick="cm('vnm')"><i class="ti ti-x"></i></button></div>
+    <div class="nfull" id="vn-c"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+      <div style="display:flex;gap:6px" id="vn-meta"></div>
+      <div style="display:flex;gap:7px">
+        <button class="btn-cancel" onclick="editFromView()"><i class="ti ti-edit" style="font-size:14px;margin-right:3px"></i>Edit</button>
+        <button class="btn-cancel" onclick="cm('vnm')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div class="modal-bg" id="am">
+  <div class="modal">
+    <div class="mhead"><span class="mtitle" id="am-t">New task</span><button class="mclose" onclick="cm('am')"><i class="ti ti-x"></i></button></div>
+    <div class="field"><label>Title</label><input id="a-title" placeholder="e.g. Chapter 5 essay…"></div>
+    <div class="field"><label>Details</label><textarea id="a-desc" style="min-height:60px" placeholder="Optional notes…"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Subject</label><select id="a-subj"><option value="math">Mathematics</option><option value="science">Science</option><option value="history">History</option><option value="english">English</option><option value="cs">Computer Science</option><option value="personal">Personal</option><option value="other">Other</option></select></div>
+      <div class="field"><label>Priority</label><select id="a-pri"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+    </div>
+    <div class="field"><label>Due date</label><input type="date" id="a-due"></div>
+    <div class="mactions"><button class="btn-cancel" onclick="cm('am')">Cancel</button><button class="btn-save" onclick="saveAssign()">Save task</button></div>
+  </div>
+</div>
+
+<!-- REMINDER MODAL -->
+<div class="modal-bg" id="rm">
+  <div class="modal">
+    <div class="mhead"><span class="mtitle" id="rm-t">New reminder</span><button class="mclose" onclick="cm('rm')"><i class="ti ti-x"></i></button></div>
+    <div class="field"><label>What to remember</label><input id="r-title" placeholder="e.g. Submit lab report…"></div>
+    <div class="row2">
+      <div class="field"><label>Date</label><input type="date" id="r-date"></div>
+      <div class="field"><label>Time (optional)</label><input type="time" id="r-time"></div>
+    </div>
+    <div class="field"><label>Category</label><select id="r-cat"><option value="assignment">Assignment deadline</option><option value="exam">Exam / test</option><option value="meeting">Meeting / class</option><option value="personal">Personal</option><option value="other">Other</option></select></div>
+    <div class="field"><label>Notes</label><textarea id="r-notes" style="min-height:55px" placeholder="Optional details…"></textarea></div>
+    <div class="mactions"><button class="btn-cancel" onclick="cm('rm')">Cancel</button><button class="btn-save" onclick="saveRemind()">Set reminder</button></div>
+  </div>
+</div>
+
+<!-- CLEAR CONFIRM -->
+<div class="modal-bg" id="clrm">
+  <div class="modal" style="max-width:360px">
+    <div class="mhead"><span class="mtitle">Clear all data?</span><button class="mclose" onclick="cm('clrm')"><i class="ti ti-x"></i></button></div>
+    <p style="font-size:14px;color:var(--text2);line-height:1.6">This will permanently delete all your notes, tasks, and reminders. This cannot be undone.</p>
+    <div class="mactions"><button class="btn-cancel" onclick="cm('clrm')">Cancel</button><button class="btn-danger" onclick="clearAll()">Yes, clear everything</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-msg"></span></div>
+
+<script>
+const SK='studydesk_v2';
+let D={notes:[],assigns:[],reminders:[]};
+let editNId=null,editAId=null,editRId=null,viewNId=null,aFilter='all',nSubjFilter=[];
+
+function load(){try{const s=localStorage.getItem(SK);if(s)D=JSON.parse(s);}catch(e){}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(D));}catch(e){}}
+function g(x){return document.getElementById(x)}
+function tid(){return Date.now()+Math.random()}
+function todayStr(){return new Date().toISOString().split('T')[0]}
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function cm(id){g(id).classList.remove('open')}
+function om(id){g(id).classList.add('open')}
+function toast(msg,ok=true){g('toast-msg').textContent=msg;const el=g('toast');el.querySelector('i').className='ti '+(ok?'ti-circle-check':'ti-alert-circle');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+
+const SL={math:'Mathematics',science:'Science',history:'History',english:'English',cs:'CS',personal:'Personal',other:'Other'};
+const CI={assignment:'ti-clipboard-list',exam:'ti-writing',meeting:'ti-users',personal:'ti-user',other:'ti-bell'};
+const CC={assignment:'#E6F1FB',exam:'#FCEBEB',meeting:'#EAF3DE',personal:'#FAEEDA',other:'#f0efe9'};
+const CT={assignment:'#185FA5',exam:'#A32D2D',meeting:'#3B6D11',personal:'#BA7517',other:'#6b6b6b'};
+
+function sw(tab,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  g(tab).classList.add('active');btn.classList.add('active');
+  ({dash:renderDash,notes:renderNotes,assign:renderAssign,remind:renderRemind})[tab]?.();
+}
+
+function dueClass(due){if(!due)return'';const diff=(new Date(due)-new Date(todayStr()))/(864e5);if(diff<0)return'dc-over';if(diff<=3)return'dc-soon';return'dc-ok'}
+function dueLabel(due){if(!due)return'';const diff=Math.round((new Date(due)-new Date(todayStr()))/(864e5));if(diff<0)return`Overdue ${-diff}d`;if(diff===0)return'Due today';if(diff===1)return'Due tomorrow';return`Due in ${diff}d`}
+function rStatus(r){const t=todayStr();if(r.date<t)return'past';if(r.date===t)return'today';return(new Date(r.date)-new Date(t))/(864e5)<=3?'soon':'upcoming'}
+
+function renderDash(){
+  const today=todayStr();
+  const pending=D.assigns.filter(a=>!a.done);
+  const overdue=D.assigns.filter(a=>!a.done&&a.due&&a.due<today);
+  const dueToday=D.assigns.filter(a=>!a.done&&a.due===today);
+  const pct=D.assigns.length?Math.round(D.assigns.filter(a=>a.done).length/D.assigns.length*100):0;
+  const todayR=D.reminders.filter(r=>r.date===today);
+  const upcoming=[...D.assigns].filter(a=>!a.done&&a.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
+  const upR=[...D.reminders].filter(r=>r.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+
+  g('today-label').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  let html='';
+  if(todayR.length||dueToday.length)
+    html+=`<div class="today-banner"><i class="ti ti-sun"></i><span>Today: ${dueToday.length} task${dueToday.length!==1?'s':''} due${todayR.length?` · ${todayR.length} reminder${todayR.length!==1?'s':''}`:''}</span></div>`;
+
+  html+=`<div class="stats">
+    <div class="stat" onclick="sw('notes',document.querySelectorAll('.tab')[1])"><div class="sv">${D.notes.length}</div><div class="sl">Notes saved</div></div>
+    <div class="stat" onclick="sw('assign',document.querySelectorAll('.tab')[2])"><div class="sv">${pending.length}</div><div class="sl">Pending tasks</div></div>
+    <div class="stat ${dueToday.length?'urg':''}" onclick="sw('assign',document.querySelectorAll('.tab')[2])"><div class="sv">${dueToday.length}</div><div class="sl">Due today</div></div>
+    <div class="stat ${overdue.length?'urg':''}" onclick="sw('assign',document.querySelectorAll('.tab')[2])"><div class="sv">${overdue.length}</div><div class="sl">Overdue</div></div>
+  </div>`;
+
+  if(D.assigns.length)
+    html+=`<div style="margin-bottom:1.25rem"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--text2)">Overall progress</span><span style="font-size:12px;color:var(--text2);font-weight:600">${pct}% complete</span></div><div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div></div>`;
+
+  html+=`<div class="shead"><span class="stitle">Upcoming deadlines</span><button class="btn-add" onclick="openAM()"><i class="ti ti-plus"></i>Add task</button></div>`;
+  if(!upcoming.length) html+=`<div style="font-size:13px;color:var(--text3);padding:6px 0 14px">No pending tasks — great job!</div>`;
+  else html+=upcoming.map(a=>`<div class="ac" style="margin-bottom:7px">
+    <div class="cbx"><input type="checkbox" ${a.done?'checked':''} onchange="toggleDone(${JSON.stringify(a.id)})"></div>
+    <div class="abody"><div class="atitle">${esc(a.title)}</div>
+    <div class="asub"><span class="tag ${a.subj}">${SL[a.subj]}</span><span class="pb ${a.pri}">${a.pri}</span>${a.due?`<span class="adue ${dueClass(a.due)}"><i class="ti ti-calendar"></i>${dueLabel(a.due)}</span>`:''}</div></div>
+  </div>`).join('');
+
+  html+=`<div class="divider"></div><div class="shead"><span class="stitle">Upcoming reminders</span><button class="btn-add" onclick="openRM()"><i class="ti ti-plus"></i>Add</button></div>`;
+  if(!upR.length) html+=`<div style="font-size:13px;color:var(--text3);padding:6px 0 14px">No upcoming reminders.</div>`;
+  else html+=upR.map(r=>`<div class="rc ${rStatus(r)==='today'?'today-r':rStatus(r)==='past'?'past-r':''}">
+    <div class="ricon" style="background:${CC[r.cat]||CC.other}"><i class="ti ${CI[r.cat]||'ti-bell'}" style="color:${CT[r.cat]||CT.other}"></i></div>
+    <div class="rbody"><div class="rtitle">${esc(r.title)}</div>
+    <div class="rtime"><i class="ti ti-calendar" style="font-size:12px"></i>${new Date(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${r.time?` · ${r.time}`:''}
+    ${rStatus(r)==='today'?'<span class="sbadge today">Today!</span>':rStatus(r)==='soon'?'<span class="sbadge soon">Soon</span>':''}</div></div>
+  </div>`).join('');
+
+  if(D.notes.length){
+    const recent=[...D.notes].sort((a,b)=>b.updated-a.updated).slice(0,3);
+    html+=`<div class="divider"></div><div class="shead"><span class="stitle">Recent notes</span><button class="btn-add" onclick="openNM()"><i class="ti ti-plus"></i>New note</button></div>`;
+    html+=recent.map(n=>`<div class="nc ${n.pinned?'pinned':''}" onclick="viewNote(${JSON.stringify(n.id)})">
+      <div class="ntop"><div class="nbody"><div class="ntitle">${n.pinned?'📌 ':''}${esc(n.title)}</div>${n.content?`<div class="nprev">${esc(n.content)}</div>`:''}</div></div>
+      <div class="nfoot"><div class="tags"><span class="tag ${n.subj}">${SL[n.subj]}</span></div><span class="nmeta">${new Date(n.updated).toLocaleDateString()}</span></div>
+    </div>`).join('');
+  }
+
+  html+=`<div class="divider"></div><div style="display:flex;justify-content:flex-end;gap:8px">
+    <button class="btn-sm" onclick="exportData()"><i class="ti ti-download"></i>Export backup</button>
+    <button class="btn-sm" style="color:var(--danger)" onclick="om('clrm')"><i class="ti ti-trash"></i>Clear all</button>
+  </div>`;
+  g('dash').innerHTML=html;
+}
+
+function renderNotes(){
+  const q=(g('nsearch')?.value||'').toLowerCase();
+  let filtered=[...D.notes].filter(n=>{
+    return(!q||(n.title+n.content).toLowerCase().includes(q))&&(nSubjFilter.length===0||nSubjFilter.includes(n.subj));
+  }).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
+  const subjects=[...new Set(D.notes.map(n=>n.subj))];
+  let html=`<div class="sw"><i class="ti ti-search si"></i><input id="nsearch" placeholder="Search notes…" oninput="renderNotes()" value="${q?esc(q):''}"></div>`;
+  if(subjects.length>1) html+=`<div class="fr">${subjects.map(s=>`<button class="fb ${nSubjFilter.includes(s)?'active':''}" onclick="toggleNF('${s}')">${SL[s]}</button>`).join('')}</div>`;
+  html+=`<div class="shead"><span class="stitle">${filtered.length} note${filtered.length!==1?'s':''}</span><button class="btn-add" onclick="openNM()"><i class="ti ti-plus"></i>New note</button></div>`;
+  if(!filtered.length) html+=`<div class="empty"><i class="ti ti-notes"></i>${q?'No notes match your search.':'No notes yet. Create your first one!'}</div>`;
+  else html+=filtered.map(n=>`<div class="nc ${n.pinned?'pinned':''}" onclick="viewNote(${JSON.stringify(n.id)})">
+    <div class="ntop"><div class="nbody"><div class="ntitle">${n.pinned?'📌 ':''}${esc(n.title)}</div>${n.content?`<div class="nprev">${esc(n.content)}</div>`:''}</div>
+    <div class="nactions" onclick="event.stopPropagation()"><button class="abtn" onclick="openNM(${JSON.stringify(n.id)})"><i class="ti ti-edit"></i></button><button class="abtn del" onclick="delNote(${JSON.stringify(n.id)});event.stopPropagation()"><i class="ti ti-trash"></i></button></div></div>
+    <div class="nfoot"><div class="tags"><span class="tag ${n.subj}">${SL[n.subj]}</span></div><span class="nmeta">${new Date(n.updated).toLocaleDateString()}</span></div>
+  </div>`).join('');
+  g('notes').innerHTML=html;
+  setTimeout(()=>{const el=g('nsearch');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},10);
+}
+
+function toggleNF(s){const i=nSubjFilter.indexOf(s);if(i===-1)nSubjFilter.push(s);else nSubjFilter.splice(i,1);renderNotes()}
+
+function renderAssign(){
+  const today=todayStr();
+  let filtered=[...D.assigns];
+  if(aFilter==='pending')filtered=filtered.filter(a=>!a.done);
+  if(aFilter==='done')filtered=filtered.filter(a=>a.done);
+  if(aFilter==='overdue')filtered=filtered.filter(a=>!a.done&&a.due&&a.due<today);
+  filtered.sort((a,b)=>{if(a.done!==b.done)return a.done-b.done;const p={high:0,medium:1,low:2};return(p[a.pri]||1)-(p[b.pri]||1);});
+  let html=`<div class="fr">${['all','pending','done','overdue'].map(f=>`<button class="fb ${aFilter===f?'active':''}" onclick="setAF('${f}')">${f.charAt(0).toUpperCase()+f.slice(1)}</button>`).join('')}</div>
+  <div class="shead"><span class="stitle">${filtered.length} task${filtered.length!==1?'s':''}</span><button class="btn-add" onclick="openAM()"><i class="ti ti-plus"></i>Add task</button></div>`;
+  if(!filtered.length) html+=`<div class="empty"><i class="ti ti-clipboard-list"></i>${aFilter==='overdue'?'Nothing overdue!':'No tasks here!'}</div>`;
+  else html+=filtered.map(a=>`<div class="ac ${a.done?'done':''}">
+    <div class="cbx"><input type="checkbox" ${a.done?'checked':''} onchange="toggleDone(${JSON.stringify(a.id)})"></div>
+    <div class="abody"><div class="atitle">${esc(a.title)}</div>
+    <div class="asub"><span class="tag ${a.subj}">${SL[a.subj]}</span><span class="pb ${a.pri}">${a.pri}</span>${a.due?`<span class="adue ${dueClass(a.due)}"><i class="ti ti-calendar"></i>${dueLabel(a.due)}</span>`:''}</div>
+    ${a.desc?`<div style="font-size:12px;color:var(--text2);margin-top:4px">${esc(a.desc)}</div>`:''}</div>
+    <div class="aactions"><button class="abtn" onclick="openAM(${JSON.stringify(a.id)})"><i class="ti ti-edit"></i></button><button class="abtn del" onclick="delAssign(${JSON.stringify(a.id)})"><i class="ti ti-trash"></i></button></div>
+  </div>`).join('');
+  g('assign').innerHTML=html;
+}
+
+function setAF(f){aFilter=f;renderAssign()}
+
+function renderRemind(){
+  const sorted=[...D.reminders].sort((a,b)=>a.date.localeCompare(b.date));
+  let html=`<div class="shead"><span class="stitle">${sorted.length} reminder${sorted.length!==1?'s':''}</span><button class="btn-add" onclick="openRM()"><i class="ti ti-plus"></i>Add reminder</button></div>`;
+  if(!sorted.length) html+=`<div class="empty"><i class="ti ti-bell"></i>No reminders yet. Add one to stay on track!</div>`;
+  else{
+    const groups={Today:[],Upcoming:[],Past:[]};
+    sorted.forEach(r=>{const s=rStatus(r);if(s==='today')groups.Today.push(r);else if(s==='past')groups.Past.push(r);else groups.Upcoming.push(r);});
+    ['Today','Upcoming','Past'].forEach(gn=>{
+      if(!groups[gn].length)return;
+      html+=`<div class="section-divider">${gn}</div>`;
+      html+=groups[gn].map(r=>`<div class="rc ${rStatus(r)==='today'?'today-r':rStatus(r)==='past'?'past-r':''}">
+        <div class="ricon" style="background:${CC[r.cat]||CC.other}"><i class="ti ${CI[r.cat]||'ti-bell'}" style="color:${CT[r.cat]||CT.other}"></i></div>
+        <div class="rbody"><div class="rtitle">${esc(r.title)}</div>
+        <div class="rtime"><i class="ti ti-calendar" style="font-size:12px"></i>${new Date(r.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${r.time?` · ${r.time}`:''}
+        ${rStatus(r)==='today'?'<span class="sbadge today">Today!</span>':rStatus(r)==='soon'?'<span class="sbadge soon">Soon</span>':rStatus(r)==='past'?'<span class="sbadge past">Past</span>':''}</div>
+        ${r.notes?`<div style="font-size:12px;color:var(--text2);margin-top:3px">${esc(r.notes)}</div>`:''}</div>
+        <div class="aactions" style="opacity:1"><button class="abtn" onclick="openRM(${JSON.stringify(r.id)})"><i class="ti ti-edit"></i></button><button class="abtn del" onclick="delRemind(${JSON.stringify(r.id)})"><i class="ti ti-trash"></i></button></div>
+      </div>`).join('');
+    });
+  }
+  g('remind').innerHTML=html;
+}
+
+function openNM(nid=null){
+  editNId=nid;
+  if(nid){const n=D.notes.find(x=>x.id===nid);g('n-title').value=n.title;g('n-content').value=n.content;g('n-subj').value=n.subj;g('n-pin').value=n.pinned?'1':'0';g('nm-t').textContent='Edit note';}
+  else{g('n-title').value='';g('n-content').value='';g('n-pin').value='0';g('nm-t').textContent='New note';}
+  om('nm');setTimeout(()=>g('n-title').focus(),100);
+}
+function saveNote(){
+  const title=g('n-title').value.trim();if(!title){g('n-title').focus();return;}
+  if(editNId){const n=D.notes.find(x=>x.id===editNId);n.title=title;n.content=g('n-content').value;n.subj=g('n-subj').value;n.pinned=g('n-pin').value==='1';n.updated=Date.now();toast('Note updated');}
+  else{D.notes.unshift({id:tid(),title,content:g('n-content').value,subj:g('n-subj').value,pinned:g('n-pin').value==='1',created:Date.now(),updated:Date.now()});toast('Note saved');}
+  save();cm('nm');document.querySelector('.tab.active').click();editNId=null;
+}
+function delNote(nid){if(!confirm('Delete this note?'))return;D.notes=D.notes.filter(x=>x.id!==nid);save();toast('Note deleted');renderNotes();}
+function viewNote(nid){
+  const n=D.notes.find(x=>x.id===nid);viewNId=nid;
+  g('vn-t').textContent=n.title;g('vn-c').textContent=n.content||'(no content)';
+  g('vn-meta').innerHTML=`<span class="tag ${n.subj}">${SL[n.subj]}</span><span style="font-size:11px;color:var(--text3);padding:0 5px">${new Date(n.updated).toLocaleDateString()}</span>`;
+  om('vnm');
+}
+function editFromView(){cm('vnm');openNM(viewNId)}
+
+function openAM(aid=null){
+  editAId=aid;
+  if(aid){const a=D.assigns.find(x=>x.id===aid);g('a-title').value=a.title;g('a-desc').value=a.desc||'';g('a-subj').value=a.subj;g('a-pri').value=a.pri;g('a-due').value=a.due||'';g('am-t').textContent='Edit task';}
+  else{g('a-title').value='';g('a-desc').value='';g('a-due').value='';g('am-t').textContent='New task';}
+  om('am');setTimeout(()=>g('a-title').focus(),100);
+}
+function saveAssign(){
+  const title=g('a-title').value.trim();if(!title){g('a-title').focus();return;}
+  if(editAId){const a=D.assigns.find(x=>x.id===editAId);a.title=title;a.desc=g('a-desc').value;a.subj=g('a-subj').value;a.pri=g('a-pri').value;a.due=g('a-due').value;toast('Task updated');}
+  else{D.assigns.push({id:tid(),title,desc:g('a-desc').value,subj:g('a-subj').value,pri:g('a-pri').value,due:g('a-due').value,done:false,created:Date.now()});toast('Task added');}
+  save();cm('am');document.querySelector('.tab.active').click();editAId=null;
+}
+function toggleDone(aid){const a=D.assigns.find(x=>x.id===aid);if(!a)return;a.done=!a.done;save();document.querySelector('.tab.active').click();}
+function delAssign(aid){if(!confirm('Delete this task?'))return;D.assigns=D.assigns.filter(x=>x.id!==aid);save();toast('Task removed');renderAssign();}
+
+function openRM(rid=null){
+  editRId=rid;
+  if(rid){const r=D.reminders.find(x=>x.id===rid);g('r-title').value=r.title;g('r-date').value=r.date;g('r-time').value=r.time||'';g('r-cat').value=r.cat;g('r-notes').value=r.notes||'';g('rm-t').textContent='Edit reminder';}
+  else{g('r-title').value='';g('r-date').value='';g('r-time').value='';g('r-notes').value='';g('rm-t').textContent='New reminder';}
+  om('rm');setTimeout(()=>g('r-title').focus(),100);
+}
+function saveRemind(){
+  const title=g('r-title').value.trim(),date=g('r-date').value;
+  if(!title||!date){(!title?g('r-title'):g('r-date')).focus();return;}
+  if(editRId){const r=D.reminders.find(x=>x.id===editRId);r.title=title;r.date=date;r.time=g('r-time').value;r.cat=g('r-cat').value;r.notes=g('r-notes').value;toast('Reminder updated');}
+  else{D.reminders.push({id:tid(),title,date,time:g('r-time').value,cat:g('r-cat').value,notes:g('r-notes').value,created:Date.now()});toast('Reminder set!');}
+  save();cm('rm');document.querySelector('.tab.active').click();editRId=null;
+}
+function delRemind(rid){if(!confirm('Delete this reminder?'))return;D.reminders=D.reminders.filter(x=>x.id!==rid);save();toast('Reminder removed');renderRemind();}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`studydesk-backup-${todayStr()}.json`;a.click();
+  URL.revokeObjectURL(url);toast('Backup exported!');
+}
+function clearAll(){D={notes:[],assigns:[],reminders:[]};save();cm('clrm');toast('All data cleared');renderDash();}
+
+load();renderDash();
+</script>
+</body>
+</html>
